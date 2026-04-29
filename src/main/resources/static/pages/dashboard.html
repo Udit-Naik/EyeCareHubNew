@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - EyeCareHub</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/utils.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/antigravity.css">
+</head>
+
+<body style="background: #0a0a0a;">
+
+    <!-- Nav -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="../index.html" class="logo">EyeCareHub</a>
+
+            <ul class="nav-links desktop-only">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="categories.html" class="nav-link">Shop</a></li>
+            </ul>
+
+            <div class="nav-icons">
+                <a href="cart.html" class="icon-btn">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+                <a href="#" class="icon-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dash-sidebar">
+            <div class="user-profile-summary">
+                <div class="profile-pic" id="profileInitials">U</div>
+                <h3 class="user-name" id="profileName">User</h3>
+                <p class="user-email" id="profileEmail">user@example.com</p>
+            </div>
+
+            <nav class="dash-nav">
+                <a href="#" class="active" onclick="switchTab('orders', this)"><i class="fa-solid fa-box"></i>
+                    Orders</a>
+                <a href="#" onclick="switchTab('wishlist', this)"><i class="fa-regular fa-heart"></i> Wishlist</a>
+                <a href="#" onclick="switchTab('profile', this)"><i class="fa-regular fa-user"></i> Profile</a>
+                <a href="#" onclick="switchTab('address', this)"><i class="fa-solid fa-map-pin"></i> Addresses</a>
+                <a href="#" onclick="logout()" style="color: #ff4444;"><i class="fa-solid fa-right-from-bracket"></i>
+                    Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Content -->
+        <main class="dash-content">
+            <!-- Orders Tab -->
+            <div id="orders" class="dash-tab active">
+                <h2 class="section-title">Order History</h2>
+                <div id="order-list">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Wishlist Tab -->
+            <div id="wishlist" class="dash-tab hidden">
+                <h2 class="section-title">My Wishlist</h2>
+                <div id="wishlist-grid" class="grid"
+                    style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profile" class="dash-tab hidden">
+                <h2 class="section-title">Edit Profile</h2>
+                <form class="dash-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" class="form-input" id="editName">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-input" id="editEmail" disabled style="opacity: 0.5;">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" class="form-input" id="editPhone">
+                    </div>
+                    <div class="full-width">
+                        <button type="button" class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+                        <div id="profile-save-msg" style="margin-top: 10px; font-size: 0.9rem;"></div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Address Tab -->
+            <div id="address" class="dash-tab hidden">
+                <h2 class="section-title">Saved Addresses</h2>
+                <div id="address-list"></div>
+                <button class="btn btn-primary btn-sm" onclick="openAddressModal()"><i class="fa-solid fa-plus"></i> Add
+                    New Address</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div style="text-align: center; color: #666; font-size: 0.9rem;">
+                <p>&copy; 2026 EyeCareHub Inc.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/dashboard.js?v=5"></script>
+    <script src="../js/cursor.js"></script>
+    <script>
+        // Inline saveProfile to bypass caching issues
+        window.saveProfile = function () {
+            var nameInput = document.getElementById('editName');
+            var phoneInput = document.getElementById('editPhone');
+            var msgEl = document.getElementById('profile-save-msg');
+
+            var name = nameInput ? nameInput.value.trim() : '';
+            if (!name) {
+                if (msgEl) { msgEl.innerText = 'Name cannot be empty.'; msgEl.style.color = '#ff7f7f'; }
+                return;
+            }
+
+            var user = {};
+            try { user = JSON.parse(localStorage.getItem('user') || '{}'); } catch(e) {}
+            user.name = name;
+            user.username = name;
+            if (phoneInput) user.phone = phoneInput.value.trim();
+            localStorage.setItem('user', JSON.stringify(user));
+
+            var profileNameEl = document.getElementById('profileName');
+            var profileInitialsEl = document.getElementById('profileInitials');
+            if (profileNameEl) profileNameEl.innerText = name;
+            if (profileInitialsEl) profileInitialsEl.innerText = name.charAt(0).toUpperCase();
+
+            if (msgEl) {
+                msgEl.innerText = 'Profile saved successfully!';
+                msgEl.style.color = '#76d77d';
+                setTimeout(function() { msgEl.innerText = ''; }, 3000);
+            }
+            alert('Profile updated: ' + name);
+        };
+
+        // Wire up the button also via DOM in case onclick attr doesn't work
+        document.addEventListener('DOMContentLoaded', function () {
+            var btn = document.querySelector('#profile .btn-primary');
+            if (btn) {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    window.saveProfile();
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
